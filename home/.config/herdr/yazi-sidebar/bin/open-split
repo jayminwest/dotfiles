@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Open PATH in nvim in a new split beside the sidebar; with --shell, open a
 # plain shell in PATH (or its directory) instead; with --play, play the video
-# in the terminal (mpv half-block output, no audio). The split goes right of a
+# in the terminal (mpv `term` profile). The split goes right of a
 # wide neighbor and below a narrow one.
 set -euo pipefail
 source "$(dirname "$0")/lib.sh"
@@ -31,6 +31,6 @@ fi
 
 case $mode in
   edit) herdr pane run "$new" "nvim $(printf %q "$target")" >/dev/null ;;
-  play) herdr pane run "$new" "mpv --vo=tct --no-audio --really-quiet $(printf %q "$target")" >/dev/null ;;
+  play) herdr pane run "$new" "mpv --profile=term $(printf %q "$target")" >/dev/null ;;
 esac
 exit 0

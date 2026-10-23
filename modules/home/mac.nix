@@ -20,7 +20,7 @@ in
     _1password-cli  # `op`
     # media
     ffmpeg
-    mpv  # terminal video: yazi opens videos with mpv --vo=tct
+    mpv  # terminal video: yazi opens videos with mpv --profile=term
     # learning
     rustlings
     # font
@@ -47,6 +47,8 @@ in
   home.file."Pictures/Screenshots/.keep".text = "";
 
   home.file.".config/wezterm".source = link "home/.config/wezterm";
+  # mpv is installed here (media tools); yazi and the herdr sidebar call --profile=term.
+  home.file.".config/mpv".source = link "home/.config/mpv";
 
   # Flick launcher (github.com/jayminwest/flick, installed by its
   # `scripts/bundle.sh --install`). Shared config here; a Mac's own tables go

@@ -15,3 +15,14 @@ prepend_rules = [
   { mime = "video/*", use = ["play", "split", "open", "reveal"] },
   { url = "*", use = ["split", "open", "reveal"] },
 ]
+
+# Maximized preview (M): same upscaling previewer as standalone yazi.
+[preview]
+max_width = 2000
+max_height = 2000
+
+[plugin]
+prepend_previewers = [
+  { mime = "image/{png,jpeg,webp,gif,bmp,tiff}", run = "fill" },
+  { mime = "video/*", run = "fill" },
+]
