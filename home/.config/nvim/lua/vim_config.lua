@@ -21,3 +21,15 @@ vim.api.nvim_create_autocmd({ 'FocusGained', 'BufEnter', 'CursorHold', 'CursorHo
 vim.uv.new_timer():start(1000, 1000, vim.schedule_wrap(function()
   if not vim.fn.mode():match('[ct]') and vim.fn.getcmdwintype() == '' then vim.cmd('checktime') end
 end))
+
+-- Delete a stale swap without prompting when its nvim is dead and the file on
+-- disk is newer (an agent rewrote it after the crash); otherwise prompt as usual.
+vim.api.nvim_create_autocmd('SwapExists', {
+  callback = function(ev)
+    local info = vim.fn.swapinfo(vim.v.swapname)
+    local alive = info.pid ~= 0 and vim.uv.kill(info.pid, 0) == 0
+    if not alive and vim.fn.getftime(vim.fn.fnamemodify(ev.file, ':p')) > info.mtime then
+      vim.v.swapchoice = 'd'
+    end
+  end,
+})
