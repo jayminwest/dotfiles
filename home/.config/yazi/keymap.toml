@@ -1,0 +1,6 @@
+# Standalone yazi keys, layered over yazi's defaults.
+
+[mgr]
+prepend_keymap = [
+  { on = "M", run = "plugin toggle-pane max-preview", desc = "Maximize/restore preview" },
+]

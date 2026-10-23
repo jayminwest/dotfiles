@@ -157,6 +157,8 @@ in
   # yazi: per-file, not the dir - the `theme` toggle owns ~/.config/yazi/theme.toml
   # as a symlink it repoints between this repo's dark/light templates.
   home.file.".config/yazi/yazi.toml".source = link "home/.config/yazi/yazi.toml";
+  home.file.".config/yazi/keymap.toml".source = link "home/.config/yazi/keymap.toml";
+  home.file.".config/yazi/plugins".source = link "home/.config/yazi/plugins";
   # herdr plugins register via the CLI, not files; link the local yazi sidebar
   # (edits apply live) if missing. Never fail the switch.
   home.activation.herdrPlugins = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
