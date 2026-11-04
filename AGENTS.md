@@ -107,5 +107,8 @@ Machine-local, never synced: `~/.zshrc.local` (secrets, env),
   from github.com/jayminwest/flick (`scripts/bundle.sh --install`); its
   launchd agent exits cleanly until Flick is installed. Download the whisper
   model for dictation (see the comment in `home/.config/flick/config.toml`).
+  Drawing tablet: in XPPenTablet, grant its permissions and map the pen to
+  the tablet display only (AeroSpace workspace 8). Open tldraw offline once
+  so it installs its agent skill (`~/skills/tldraw-offline`).
 - **Any machine:** create `~/.config/git/local`, and run `gh auth login` and
   the logins for each agent harness.

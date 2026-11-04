@@ -23,6 +23,8 @@ in
     "hammerspoon"
     "mark-text"
     "zettlr"
+    "tldraw"           # tldraw offline: whiteboard for video drawings
+    "xppen-pentablet"  # XPPen drawing tablet driver
   ];
 
   # AeroSpace: the `aerospace` CLI on PATH, and the app copied to
