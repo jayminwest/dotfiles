@@ -1,0 +1,6 @@
+{
+  "name": "tldraw-agent",
+  "version": "0.1.0",
+  "description": "Receive tldraw Desktop 'Send to agent' presses as prompts in this Claude Code session",
+  "types": "./types/index.d.ts"
+}
