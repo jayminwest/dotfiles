@@ -164,12 +164,18 @@ function GlobalBehavior() {
 }
 
 // ---- send to agent ----------------------------------------------------------------
-// The renderer can't reach the network, so a press queues a request on
-// window.__tldrawAgent; a listening Claude Code session (the tldraw-agent mod)
-// drains it through the app's HTTP API and marks it taken.
+// The renderer can't reach the network, so a press writes
+// the request into the document: page.meta.agentRequest. The document syncs,
+// so a press on a board joined from another Mac reaches the host too. Whoever
+// delivers it (the tldraw-agent mod's /tldraw-listen, or a service on the
+// host) sets page.meta.agentTaken to the request id; the button turns green.
+// One slot per page: a second press before pickup replaces the first.
 
-function agentBox() {
-	return (window.__tldrawAgent ??= { queue: [], taken: {} })
+function requestAgent(editor, req) {
+	const page = editor.getCurrentPage()
+	editor.run(() => editor.updatePage({ id: page.id, meta: { ...page.meta, agentRequest: req } }), {
+		history: 'ignore',
+	})
 }
 
 const LABEL = {
@@ -189,7 +195,7 @@ function SendToAgent() {
 		if (!pending) return
 		const started = Date.now()
 		const t = setInterval(() => {
-			if (agentBox().taken[pending]) {
+			if (editor.getPages().some((p) => p.meta?.agentTaken === pending)) {
 				setState('taken')
 				setPending(null)
 			} else if (Date.now() - started > agentWait.ms) {
@@ -211,7 +217,7 @@ function SendToAgent() {
 		const ids = editor.getSelectedShapeIds()
 		const b = ids.length ? editor.getSelectionPageBounds() : editor.getViewportPageBounds()
 		const id = Math.random().toString(36).slice(2, 10)
-		agentBox().queue.push({
+		requestAgent(editor, {
 			id,
 			at: Date.now(),
 			pageId: editor.getCurrentPageId(),

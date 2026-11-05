@@ -15,5 +15,5 @@ instructions go in local, untracked files (e.g. ~/.claude/rules/*.md).
   New projects: /scaffold-project.
 - Public repos: never write real tailnet names (`tail<hex>.ts.net`), Tailscale
   IPs, personal machine names, ssh users or home paths into code, docs, tests,
-  commit messages or tracker files (seeds, mulch). Use placeholders
+  commit messages or tracker files (seeds). Use placeholders
   (`server.example.ts.net`, 100.64.0.x, `my-laptop`, `me@server`).

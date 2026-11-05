@@ -1,11 +1,12 @@
 // tldraw-agent: the session side of tldraw Desktop's "Send to agent" button.
 //
-// The button (tldraw-global, home/.config/tldraw-global) queues a request on
-// window.__tldrawAgent in the board's renderer; the renderer can't reach the
-// network. While /tldraw-listen is on, this mod polls every open board
-// through the app's local HTTP API, drains the queue, marks each request
-// taken (the button turns green), screenshots the region and submits a
-// prompt. Only listening sessions drain, so one session gets each press.
+// The button (tldraw-global, home/.config/tldraw-global) writes a request to
+// the page's meta.agentRequest; the renderer can't reach the network. While
+// /tldraw-listen is on, this mod polls the boards this Mac owns through the
+// app's local HTTP API, marks each request taken (meta.agentTaken; the button
+// turns green), screenshots the region and submits a prompt. Only listening
+// sessions take requests, so one session gets each press. A board joined
+// from another Mac is left to its host, whose copy holds the same request.
 
 import { atom, read, update } from 'claude-code'
 import type { Engine, Register, Timer } from 'claude-code'
@@ -21,6 +22,7 @@ type Server = { base: string; token: string }
 type Doc = { id: string; name: string; ownership: string }
 type Request = {
   id: string
+  pageName: string
   at: number
   pageId: string
   shapeIds: string[]
@@ -28,24 +30,33 @@ type Request = {
   texts: { id: string; type: string; text: string }[]
 }
 
-// Runs in the board's renderer: take the queue, mark it taken, add typed text.
+// Runs in the board's renderer: take each page's pending request, mark it
+// taken (the button turns green, on every client of a shared board), save,
+// and add the selection's typed text.
 const DRAIN = `
-const box = window.__tldrawAgent
-if (!box?.queue?.length) return []
-const items = box.queue.splice(0)
-for (const i of items) box.taken[i.id] = true
-return items.map(i => ({
-  ...i,
-  texts: i.shapeIds
-    .map(id => editor.getShape(id))
-    .filter(Boolean)
-    .map(s => ({ id: s.id, type: s.type, text: helpers.richTextToPlainText(s.props.richText ?? s.props.text ?? '') }))
-    .filter(t => t.text.trim()),
-}))`
+const pending = editor.getPages().filter(p => p.meta?.agentRequest && p.meta.agentRequest.id !== p.meta.agentTaken)
+if (!pending.length) return []
+editor.run(() => {
+  for (const p of pending) editor.updatePage({ id: p.id, meta: { ...p.meta, agentTaken: p.meta.agentRequest.id } })
+}, { history: 'ignore' })
+try { await helpers.saveDoc() } catch {}
+return pending.map(p => {
+  const i = p.meta.agentRequest
+  return {
+    ...i,
+    pageName: p.name,
+    texts: i.shapeIds
+      .map(id => editor.getShape(id))
+      .filter(Boolean)
+      .map(s => ({ id: s.id, type: s.type, text: helpers.richTextToPlainText(s.props.richText ?? s.props.text ?? '') }))
+      .filter(t => t.text.trim()),
+  }
+})`
 
 let home: string | undefined
 let timer: Timer | undefined
 let busy = false
+let last: { key: string; at: number } | undefined // drops a double press
 
 async function server($: Engine): Promise<Server | undefined> {
   home ??= (await $.process.run(['printenv', 'HOME'])).stdout.trim()
@@ -79,7 +90,7 @@ function prompt(doc: Doc, r: Request, shot: string | undefined): string {
     ? `\nTyped text in it:\n${r.texts.map(t => `- ${t.id} (${t.type}): ${t.text}`).join('\n')}`
     : ''
   return [
-    `[tldraw] "Send to agent" from board "${doc.name}" (doc id ${doc.id}, page ${r.pageId}).`,
+    `[tldraw] "Send to agent" from board "${doc.name}" (doc id ${doc.id}, page "${r.pageName}" ${r.pageId}).`,
     `It sent ${what}, page region ${region}.`,
     shot
       ? `Screenshot of the region: ${shot}. Read it first: handwriting is the main input.`
@@ -87,6 +98,7 @@ function prompt(doc: Doc, r: Request, shot: string | undefined): string {
     typed,
     '',
     'Do what the handwriting asks. Answer on the canvas with the tldraw-offline skill: put the reply beside the region (right of it, or below when there is no room), unless the ask says where. Keep any chat reply to one line.',
+    `Reply style: a text shape with props { font: 'sans', size: 'l', color: 'light-blue' }, an id starting "agent-reply-", meta { agentReply: true }, clear of the user's ink.`,
   ]
     .filter(Boolean)
     .join('\n')
@@ -105,6 +117,7 @@ async function poll($: Engine) {
       'return (await api.getDocs()).map(d => ({ id: d.id, name: d.name, ownership: d.ownership }))',
     )
     for (const doc of docs) {
+      if (doc.ownership !== 'local') continue // a joined board's host delivers
       let items: Request[]
       try {
         items = await api($, srv, `/api/doc/${doc.id}/exec`, DRAIN)
@@ -113,6 +126,9 @@ async function poll($: Engine) {
       }
       for (const r of items) {
         if (Date.now() - r.at > STALE_MS) continue
+        const key = `${doc.id} ${r.pageId} ${r.shapeIds.join(',')} ${JSON.stringify(r.bounds)}`
+        if (last && last.key === key && r.at - last.at < 2000) continue
+        last = { key, at: r.at }
         let shot: string | undefined
         try {
           const s = await api(
