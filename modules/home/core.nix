@@ -190,4 +190,7 @@ in
   home.file.".claude/skills/scaffold-project".source = project "scaffold-project";
   home.file.".agents/skills/scaffold-project".source = project "scaffold-project";
   home.file.".pi/agent/skills/scaffold-project".source = project "scaffold-project";
+  # Skills kept in this repo (agents/skills). Claude Code only: it needs
+  # background subagents. force: replaces a hand-made directory.
+  home.file.".claude/skills/sd-plan-delegate" = { source = link "agents/skills/sd-plan-delegate"; force = true; };
 }

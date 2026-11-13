@@ -56,6 +56,7 @@ modules/home/linux.nix  vm: genericLinux
 pkgs/                   herdr, AeroSpace (pinned release binaries)
 home/                   real config files, linked edit-in-place into ~
 agents/AGENTS.md        global agent instructions (~/.claude/CLAUDE.md etc.)
+agents/skills/          agent skills kept here, linked into ~/.claude/skills
 stub/                   default flake inputs (CI machine, empty overlay)
 ```
 
