@@ -122,7 +122,6 @@ on_down = { shell = "osascript -e 'tell application \"System Events\" to keystro
 # "private" is the no-log one.
 [llm]
 hotkey = "cmd+ctrl+alt+shift+KeyM"
-private_hotkey = "cmd+ctrl+alt+shift+KeyV"
 
 # herdr agent notifications: every status Flick can notify on.
 [herdr]
