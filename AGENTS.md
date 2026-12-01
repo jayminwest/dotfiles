@@ -108,8 +108,11 @@ Machine-local, never synced: `~/.zshrc.local` (secrets, env),
   from github.com/jayminwest/flick (`scripts/bundle.sh --install`); its
   launchd agent exits cleanly until Flick is installed. Download the whisper
   model for dictation (see the comment in `home/.config/flick/config.toml`).
-  Drawing tablet: in XPPenTablet, grant its permissions and map the pen to
-  the tablet display only (AeroSpace workspace 8). Open tldraw offline once
+  Drawing tablet: install nib (`cargo install --locked --git
+  https://github.com/jayminwest/nib --root ~/.local nibd nib`); its launchd
+  agent then drives the tablet and finds the tablet display itself. Allow
+  `nibd` under Accessibility if its log (`~/Library/Logs/nibd.log`) asks.
+  Do not install the XPPen software. Open tldraw offline once
   so it installs its agent skill (`~/skills/tldraw-offline`).
 - **Any machine:** create `~/.config/git/local`, and run `gh auth login` and
   the logins for each agent harness.

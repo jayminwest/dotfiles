@@ -65,4 +65,23 @@ in
       StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/flick.log";
     };
   };
+
+  # nib's daemon (github.com/jayminwest/nib): the drawing tablet's driver.
+  # Installed by `cargo install --locked --git https://github.com/jayminwest/nib
+  # --root ~/.local nibd nib`. It finds the tablet and its display itself and
+  # idles while none is plugged in. Restarts on a crash; not installed yet =
+  # clean exit.
+  launchd.agents.nibd = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "/bin/sh" "-c" ''[ -x "$0" ] || exit 0; exec "$0"''
+        "${config.home.homeDirectory}/.local/bin/nibd"
+      ];
+      RunAtLoad = true;
+      KeepAlive.SuccessfulExit = false;
+      ProcessType = "Interactive";
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/nibd.log";
+    };
+  };
 }
