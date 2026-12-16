@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "tools": [
+    {
+      "name": "git_recent_changes",
+      "label": "Git Recent Changes",
+      "description": "Show concise working tree status and the last 10 commits in the current repository",
+      "readOnly": true,
+      "exposure": "codemode",
+      "command": ["sh", "-c", "git status -sb && echo '---' && git log -n 10 --oneline"],
+      "timeoutMs": 5000,
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "git_diff_stat",
+      "label": "Git Diff Stat",
+      "description": "Show unstaged and staged diff stat summary in the current repository",
+      "readOnly": true,
+      "exposure": "codemode",
+      "command": ["sh", "-c", "git diff --stat && echo '--- staged ---' && git diff --cached --stat"],
+      "timeoutMs": 5000,
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "repo_todos",
+      "label": "Repo TODOs",
+      "description": "List TODO, FIXME, HACK, and XXX markers under the current working directory using ripgrep",
+      "readOnly": true,
+      "exposure": "codemode",
+      "command": ["rg", "-n", "--no-heading", "--max-count", "50", "\\b(TODO|FIXME|HACK|XXX)\\b"],
+      "timeoutMs": 10000,
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "disk_usage_cwd",
+      "label": "Disk Usage (CWD)",
+      "description": "Summarize top-level directory and file sizes in the current working directory",
+      "readOnly": true,
+      "exposure": "codemode",
+      "command": ["sh", "-c", "du -sh -- * .[!.]* 2>/dev/null | sort -hr | head -n 30"],
+      "timeoutMs": 10000,
+      "parameters": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

@@ -4,5 +4,5 @@
 # pointing at theme-dark.toml / theme-light.toml. Never commit it.
 home/.config/yazi/theme.toml
 
-# pi agent per-project task state
-.pi/
+# pi agent per-project task state (root only; home/.pi/ is tracked config)
+/.pi/

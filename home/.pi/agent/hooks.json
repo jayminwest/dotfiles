@@ -1,0 +1,45 @@
+{
+  "timeoutMs": 5000,
+  "idleMaxContinues": 3,
+  "pre_step": [
+    {
+      "name": "no-destructive-rm",
+      "description": "Block recursive deletion of root or home directories",
+      "enabled": true,
+      "match": {
+        "tools": ["bash"]
+      },
+      "blockPattern": "\\brm\\s+-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*\\s+(?:/(?:\\s|$)|~(?:/|\\s|$)|\\$HOME(?:/|\\s|$))",
+      "blockReason": "Refusing destructive rm -rf targeting / or $HOME. Specify a narrow target path."
+    },
+    {
+      "name": "no-force-push-main",
+      "description": "Block force pushes targeting main or master",
+      "enabled": true,
+      "match": {
+        "tools": ["bash"]
+      },
+      "blockPattern": "\\bgit\\s+push\\b[^;&|]*(?:--force(?!-with-lease)|\\s-f\\b)[^;&|]*\\b(?:main|master)\\b",
+      "blockReason": "Blocked force push to main/master. Push a feature branch or ask the operator first."
+    },
+    {
+      "name": "no-git-reset-hard",
+      "description": "Block git reset --hard to protect uncommitted work",
+      "enabled": true,
+      "match": {
+        "tools": ["bash"]
+      },
+      "blockPattern": "\\bgit\\s+reset\\s+--hard\\b",
+      "blockReason": "Blocked `git reset --hard`. Inspect `git status` / `git diff` or stash changes instead."
+    }
+  ],
+  "post_step": [
+    {
+      "name": "redact-secrets",
+      "description": "Mask common API tokens, cloud keys, and private keys before tool outputs enter context or logs",
+      "enabled": true,
+      "builtin": "redact-secrets"
+    }
+  ],
+  "on_idle": []
+}

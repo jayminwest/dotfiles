@@ -98,6 +98,10 @@ in
       [ -r "$HOME/.dotfiles/home/.config/herdr/yazi-sidebar/shell/follow.zsh" ] && \
         source "$HOME/.dotfiles/home/.config/herdr/yazi-sidebar/shell/follow.zsh"
 
+      # pi: durable-by-default agent launcher (`pi`, `pi --agent <name>`, `pi-once`)
+      [ -r "$HOME/.dotfiles/home/.pi/agent/shell/pi-durable.zsh" ] && \
+        source "$HOME/.dotfiles/home/.pi/agent/shell/pi-durable.zsh"
+
       # machine-local secrets and overrides - never committed to this repo
       [ -f "$HOME/.zshrc.local" ] && source "$HOME/.zshrc.local"
 
@@ -191,6 +195,26 @@ in
   '';
   home.file.".pi/agent/agents".source = link "home/.pi/agent/agents";
   home.file.".pi/agent/models.json".source = link "home/.pi/agent/models.json";
+  home.file.".pi/agent/hooks.json".source = link "home/.pi/agent/hooks.json";
+  home.file.".pi/agent/tools-catalog.json".source = link "home/.pi/agent/tools-catalog.json";
+  home.file.".pi/agent/extensions/daffy-harness".source = link "home/.pi/agent/extensions/daffy-harness";
+  # Pi settings.json is app-written (tracks changelog versions, local default
+  # model, etc.), so merge the shared base settings non-destructively.
+  home.activation.piSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f="$HOME/.pi/agent/settings.json"
+    base="${dotfiles}/home/.pi/agent/settings.base.json"
+    run mkdir -p "$HOME/.pi/agent"
+    [ -s "$f" ] || run sh -c "echo '{}' > \"$f\""
+    if [ -r "$base" ]; then
+      run sh -c '${pkgs.jq}/bin/jq -s "
+        (.[0] // {}) as \$cur | (.[1] // {}) as \$base |
+        (\$cur * \$base)
+        | .compaction = ((\$cur.compaction // {}) * (\$base.compaction // {}) | .modelOverrides = ((\$cur.compaction.modelOverrides // {}) * (\$base.compaction.modelOverrides // {})))
+        | .packages = (((\$base.packages // []) + (\$cur.packages // [])) | unique)
+        | .extensions = (((\$base.extensions // []) + (\$cur.extensions // [])) | unique)
+      " "$1" "$2" > "$1.tmp" && mv "$1.tmp" "$1"' _ "$f" "$base" || rm -f "$f.tmp"
+    fi
+  '';
   # Skills that live in their own repos. Per-skill links: ~/.claude/skills also
   # holds app-managed dirs (synced/).
   home.file.".claude/skills/scaffold-project".source = project "scaffold-project";
