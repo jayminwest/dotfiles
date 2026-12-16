@@ -24,6 +24,7 @@ in
     "mark-text"
     "zettlr"
     "tldraw"           # tldraw offline: whiteboard for video drawings
+    "obs"              # OBS Studio: long screen recordings, separate audio tracks
   ];
 
   # AeroSpace: the `aerospace` CLI on PATH, and the app copied to
