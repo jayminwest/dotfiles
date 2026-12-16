@@ -58,7 +58,12 @@ def window_items():
     fmt = "%{window-id} %{workspace} %{app-name} %{window-title} %{monitor-name}"
     windows = json.loads(aerospace("list-windows", "--all", "--json", "--format", fmt))
     focused = aerospace("list-workspaces", "--focused").strip()
-    windows.sort(key=lambda w: (w["workspace"], w["app-name"].lower(), w["window-title"]))
+    # Numbered workspaces in number order (10 after 9), named ones after them.
+    def order(w):
+        ws = w["workspace"]
+        return (not ws.isdigit(), int(ws) if ws.isdigit() else 0, ws, w["app-name"].lower(), w["window-title"])
+
+    windows.sort(key=order)
     return [
         {
             "key": str(w["window-id"]),
