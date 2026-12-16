@@ -34,6 +34,7 @@ in
     tree
     wget
     btop
+    w3m
     # language servers (nvim)
     (lib.hiPrio rust-analyzer)  # wins over rustup's rust-analyzer proxy
     typescript-language-server
@@ -53,6 +54,9 @@ in
   home.sessionVariables = {
     EDITOR = "nvim";
     BUN_INSTALL = "${config.home.homeDirectory}/.bun";
+    # npm -g: the default prefix is the read-only Nix store. Bins land in
+    # ~/.local/bin (already on PATH), modules in ~/.local/lib/node_modules.
+    NPM_CONFIG_PREFIX = "${config.home.homeDirectory}/.local";
   };
 
   home.sessionPath = [
