@@ -118,8 +118,7 @@ name = "homerow"
 keys = ["fn", "Space"]
 on_down = { shell = "osascript -e 'tell application \"System Events\" to keystroke \"g\" using {command down, control down, option down, shift down}'" }
 
-# Local model chat. The servers ([[llm.servers]]) are per Mac, in its overlay;
-# "private" is the no-log one.
+# Local model chat. The servers ([[llm.servers]]) are per Mac, in its overlay.
 [llm]
 hotkey = "cmd+ctrl+alt+shift+KeyM"
 
