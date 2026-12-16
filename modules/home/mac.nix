@@ -66,6 +66,23 @@ in
     };
   };
 
+  # slinger's daemon (github.com/jayminwest/slinger, installed by its
+  # `scripts/bundle.sh --install`): the app and the CLI dial it. Default
+  # socket and data directory. A login shell, so agents get the user's PATH.
+  # Restarts on a crash; not installed yet = clean exit.
+  launchd.agents.slingerd = {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "/bin/zsh" "-lc" ''[ -x "$0" ] || exit 0; exec "$0"''
+        "${config.home.homeDirectory}/.local/bin/slingerd"
+      ];
+      RunAtLoad = true;
+      KeepAlive.SuccessfulExit = false;
+      StandardErrorPath = "${config.home.homeDirectory}/Library/Logs/slingerd.log";
+    };
+  };
+
   # nib's daemon (github.com/jayminwest/nib): the drawing tablet's driver.
   # Installed by `cargo install --locked --git https://github.com/jayminwest/nib
   # --root ~/.local nibd nib`. It finds the tablet and its display itself and
