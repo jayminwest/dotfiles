@@ -5,6 +5,28 @@ return {
     keys = { { '<leader>e', '<cmd>Oil<cr>', desc = 'File Browser' } },
   },
   {
+    'mikavilpas/yazi.nvim',
+    version = '*',
+    event = 'VeryLazy',
+    cmd = 'Yazi',
+    dependencies = { { 'nvim-lua/plenary.nvim', lazy = true } },
+    init = function()
+      -- Allow :yazi (and :yazi cwd / :yazi toggle) on the command line.
+      vim.cmd([[cnoreabbrev <expr> yazi (getcmdtype() == ':' && getcmdline() ==# 'yazi') ? 'Yazi' : 'yazi']])
+    end,
+    keys = {
+      { '<leader>y', '<cmd>Yazi<cr>', mode = { 'n', 'x' }, desc = 'Yazi (current file)' },
+      { '<leader>Y', '<cmd>Yazi cwd<cr>', desc = 'Yazi (cwd)' },
+    },
+    opts = {
+      open_for_directories = false,
+      integrations = {
+        grep_in_directory = 'snacks.picker',
+        grep_in_selected_files = 'snacks.picker',
+      },
+    },
+  },
+  {
     'folke/snacks.nvim',
     priority = 1000,
     lazy = false,
