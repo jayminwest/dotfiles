@@ -6,9 +6,9 @@ Daffy-inspired durable agent harness and 5-primitive observability suite for `pi
 
 Sourced via `home/.pi/agent/shell/pi-durable.zsh`:
 
-- `pi` — boots the default durable agent (`main` by default, stored under `~/.pi/agent/durable/agents/<name>/`)
+- `pi` / `pi --once` / `pi-once` — starts a fresh non-durable session
+- `pi --durable` / `pi-durable` — boots the default durable agent (`main` by default, stored under `~/.pi/agent/durable/agents/<name>/`)
 - `pi --agent <name>` / `pi-agent <name>` — boots (or creates) a named durable agent
-- `pi --once` / `pi-once` — starts a one-off non-durable session
 - Explicit session flags (`--session`, `-c`, `-r`, `--no-session`, `--fork`), headless flags (`-p`, `--mode`), and subcommands (`install`, `update`, `list`, `config`) pass through untouched.
 
 ## Capabilities

@@ -1,8 +1,10 @@
-# Durable-by-default shell wrapper for `pi`.
+# Shell wrapper for `pi` (fresh session by default; opt-in durable agents).
 #
-#   pi                     -> boots default durable agent (e.g. "main")
+#   pi                     -> fresh non-durable session
+#   pi --durable           -> boots default durable agent (e.g. "main")
 #   pi --agent <name>      -> boots (or creates) durable agent <name>
-#   pi --once              -> one-off non-durable session
+#   pi --once              -> fresh non-durable session (explicit)
+#   pi-durable [...]       -> shortcut for `pi --durable`
 #   pi-once [...]          -> shortcut for `pi --once`
 #   pi-agent <name> [...]  -> shortcut for `pi --agent <name>`
 #
@@ -25,7 +27,7 @@ pi() {
       ;;
   esac
 
-  local mode="durable"
+  local mode="once"
   local agent_name=""
   local passthrough=0
   local -a forward_args=()
@@ -39,13 +41,18 @@ pi() {
         mode="once"
         forward_args+=("$arg")
         ;;
+      --durable)
+        mode="durable"
+        ;;
       --agent)
+        mode="durable"
         if [ $((i + 1)) -le $argc ]; then
           i=$((i + 1))
           agent_name="${@[$i]}"
         fi
         ;;
       --agent=*)
+        mode="durable"
         agent_name="${arg#--agent=}"
         ;;
       -h|--help|-v|--version|-p|--print|--mode|--mode=*|--session|--session=*|-c|--continue|-r|--resume|--no-session|--fork|--fork=*)
@@ -59,13 +66,13 @@ pi() {
     i=$((i + 1))
   done
 
-  if [ "$mode" = "once" ]; then
-    PI_DAFFY_MODE=once PI_DAFFY_LAUNCH_CWD="$PWD" command pi "${forward_args[@]}"
+  if [ "$passthrough" -eq 1 ]; then
+    PI_DAFFY_MODE="" PI_DAFFY_AGENT="" PI_DAFFY_LAUNCH_CWD="$PWD" command pi "$@"
     return $?
   fi
 
-  if [ "$passthrough" -eq 1 ]; then
-    PI_DAFFY_LAUNCH_CWD="$PWD" command pi "$@"
+  if [ "$mode" = "once" ]; then
+    PI_DAFFY_MODE=once PI_DAFFY_AGENT="" PI_DAFFY_LAUNCH_CWD="$PWD" command pi "${forward_args[@]}"
     return $?
   fi
 
@@ -88,6 +95,10 @@ pi() {
   PI_DAFFY_AGENT="$resolved_agent" \
   PI_DAFFY_LAUNCH_CWD="$PWD" \
     command pi --session "$session_file" "${forward_args[@]}"
+}
+
+pi-durable() {
+  pi --durable "$@"
 }
 
 pi-once() {

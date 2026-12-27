@@ -99,7 +99,7 @@ in
       [ -r "$HOME/.dotfiles/home/.config/herdr/yazi-sidebar/shell/follow.zsh" ] && \
         source "$HOME/.dotfiles/home/.config/herdr/yazi-sidebar/shell/follow.zsh"
 
-      # pi: durable-by-default agent launcher (`pi`, `pi --agent <name>`, `pi-once`)
+      # pi: shell launcher (fresh by default; opt-in `pi --durable` / `pi --agent <name>`)
       [ -r "$HOME/.dotfiles/home/.pi/agent/shell/pi-durable.zsh" ] && \
         source "$HOME/.dotfiles/home/.pi/agent/shell/pi-durable.zsh"
 
