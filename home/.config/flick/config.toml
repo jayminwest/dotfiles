@@ -97,6 +97,14 @@ name = "Today's Date"
 text = "{date}"
 hotkey = "cmd+ctrl+alt+shift+KeyD"
 
+[[snippet.texts]]
+name = "human"
+text = """
+<human>
+
+</human>"""
+hotkey = "cmd+ctrl+alt+shift+KeyU"
+
 # Dictation: hold right_cmd+right_shift, speak, release. whisper-cpp and sox come from
 # modules/darwin-desktop.nix; the model is a manual download (docs/dictation.md in flick).
 [dictation]

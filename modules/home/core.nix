@@ -27,6 +27,7 @@ in
     lazygit
     neovim
     gh
+    wrangler  # Cloudflare CLI
     just
     gnupg
     eza
